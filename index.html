@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preload" href="fonts/dela.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/zen-black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 
@@ -74,9 +74,9 @@
     <p class="ribbon">飲み会パーティーゲーム</p>
   </div>
   <div class="title-actions">
-    <button id="start-btn" class="btn btn-yolk btn-xl">始める</button>
+    <button id="start-btn" data-se="go" class="btn btn-yolk btn-xl">始める</button>
     <div class="title-sub" id="title-sub">
-      <button id="restart-btn" class="btn btn-white" hidden>最初から</button>
+      <button id="restart-btn" data-se="go" class="btn btn-white" hidden>最初から</button>
       <button id="rules-btn" class="btn btn-white"><svg><use href="#i-book"/></svg><span>ルール<span class="long">説明</span></span></button>
       <button id="settings-link" class="btn btn-white"><svg><use href="#i-gear"/></svg>設定</button>
     </div>
@@ -87,18 +87,18 @@
 <!-- ============ ルール説明 ============ -->
 <section id="rules-screen" class="screen" aria-label="ルール説明">
   <header class="bar">
-    <button class="ibtn" id="rules-back-btn" aria-label="戻る"><svg><use href="#i-back"/></svg></button>
+    <button class="ibtn" id="rules-back-btn" data-se="back" aria-label="戻る"><svg><use href="#i-back"/></svg></button>
     <h2 class="bar-title">ルール</h2><span class="ibtn ghost"></span>
   </header>
   <div id="rules-list" tabindex="0" aria-label="ルールのカード。横に送って読めます"></div>
   <div class="dots" id="rules-dots" aria-hidden="true"></div>
-  <div class="foot"><button id="rules-next" class="btn btn-yolk btn-xl">次へ</button></div>
+  <div class="foot"><button id="rules-next" data-se="page" class="btn btn-yolk btn-xl">次へ</button></div>
 </section>
 
 <!-- ============ ゲーム ============ -->
 <section id="game-screen" class="screen" data-state="idle" aria-label="ゲーム">
   <header class="bar">
-    <button class="ibtn" id="to-title-btn" aria-label="タイトルへ戻る"><svg><use href="#i-back"/></svg></button>
+    <button class="ibtn" id="to-title-btn" data-se="back" aria-label="タイトルへ戻る"><svg><use href="#i-back"/></svg></button>
     <div class="clock" id="clock"><svg><use href="#i-moon"/></svg><span id="clock-text">夜7時</span></div>
     <button class="ibtn" id="game-settings-btn" aria-label="設定"><svg><use href="#i-gear"/></svg></button>
   </header>
@@ -116,8 +116,8 @@
         </div>
       </div>
       <i class="grip g1" aria-hidden="true"></i><i class="grip g2" aria-hidden="true"></i>
-      <button id="again-btn" class="redraw"><svg><use href="#i-redo"/></svg>もう一度計る</button>
-      <button id="redraw-btn" class="redraw"><svg><use href="#i-redo"/></svg>引き直す</button>
+      <button id="again-btn" data-se="pour" class="redraw"><svg><use href="#i-redo"/></svg>もう一度計る</button>
+      <button id="redraw-btn" data-se="draw" class="redraw"><svg><use href="#i-redo"/></svg>引き直す</button>
     </div>
   </div>
 
@@ -125,19 +125,19 @@
 
   <div class="panel" id="panel">
     <div class="stepper" id="stepper">
-      <button class="step" id="timer-minus" aria-label="10秒減らす"><svg><use href="#i-minus"/></svg></button>
+      <button class="step" id="timer-minus" data-se="none" aria-label="10秒減らす"><svg><use href="#i-minus"/></svg></button>
       <div class="dial" id="timer-dial"><span class="dial-label">制限時間</span><span class="dial-num"><b id="dial-num">30</b>秒</span></div>
-      <button class="step" id="timer-plus" aria-label="10秒増やす"><svg><use href="#i-plus"/></svg></button>
+      <button class="step" id="timer-plus" data-se="none" aria-label="10秒増やす"><svg><use href="#i-plus"/></svg></button>
     </div>
     <p class="callout" id="callout">せーので発表！<wbr>一番ズレた人を指差せ！</p>
-    <button id="main-btn" class="btn btn-yolk btn-xl">お題を引く</button>
-    <button id="timer-btn" class="btn btn-yolk btn-xl"><svg><use href="#i-play"/></svg><span>スタート</span></button>
-    <button id="reset-btn" class="btn btn-ink">リセット</button>
-    <button id="punish-btn" class="btn btn-hot btn-xl"><svg><use href="#i-skull"/></svg>敗者をルーレットへ</button>
+    <button id="main-btn" data-se="draw" class="btn btn-yolk btn-xl">お題を引く</button>
+    <button id="timer-btn" data-se="pour" class="btn btn-yolk btn-xl"><svg><use href="#i-play"/></svg><span>スタート</span></button>
+    <button id="reset-btn" data-se="back" class="btn btn-ink">リセット</button>
+    <button id="punish-btn" data-se="doom" class="btn btn-hot btn-xl"><svg><use href="#i-skull"/></svg>敗者をルーレットへ</button>
     <div class="dock">
       <button id="ai-banner" class="btn btn-white"><svg><use href="#i-robot"/></svg>AIジャッジ</button>
-      <button id="roulette-banner" class="btn btn-white"><svg><use href="#i-skull"/></svg>ルーレット</button>
-      <button id="draw-btn" class="btn btn-white">引き分け・次へ</button>
+      <button id="roulette-banner" data-se="doom" class="btn btn-white"><svg><use href="#i-skull"/></svg>ルーレット</button>
+      <button id="draw-btn" data-se="go" class="btn btn-white">引き分け・次へ</button>
     </div>
   </div>
 </section>
@@ -145,7 +145,7 @@
 <!-- ============ AIジャッジ ============ -->
 <section id="ai-screen" class="screen" aria-label="AIジャッジ">
   <header class="bar">
-    <button class="ibtn" id="ai-back-btn" aria-label="ゲームへ戻る"><svg><use href="#i-back"/></svg></button>
+    <button class="ibtn" id="ai-back-btn" data-se="back" aria-label="ゲームへ戻る"><svg><use href="#i-back"/></svg></button>
     <h2 class="bar-title">AIジャッジ</h2><span class="ibtn ghost"></span>
   </header>
   <div class="ai-body">
@@ -163,8 +163,8 @@
     </div>
   </div>
   <div class="foot">
-    <button id="ai-judge-btn" class="btn btn-yolk btn-xl">ジャッジ！</button>
-    <button id="ai-to-roulette-btn" class="btn btn-hot btn-xl" hidden><svg><use href="#i-skull"/></svg>敗者をルーレットへ</button>
+    <button id="ai-judge-btn" data-se="judge" class="btn btn-yolk btn-xl">ジャッジ！</button>
+    <button id="ai-to-roulette-btn" data-se="doom" class="btn btn-hot btn-xl" hidden><svg><use href="#i-skull"/></svg>敗者をルーレットへ</button>
   </div>
 </section>
 
@@ -172,7 +172,7 @@
 <section id="roulette-screen" class="screen" aria-label="ルーレット">
   <div class="curtain" aria-hidden="true"></div>
   <header class="bar">
-    <button class="ibtn" id="back-btn" aria-label="ゲームへ戻る"><svg><use href="#i-back"/></svg></button>
+    <button class="ibtn" id="back-btn" data-se="back" aria-label="ゲームへ戻る"><svg><use href="#i-back"/></svg></button>
     <p class="bar-title">敗者に杯を</p><span class="ibtn ghost"></span>
   </header>
   <h2 id="wheel-title"></h2>
@@ -185,7 +185,7 @@
   </div>
   <div class="foot">
     <p class="hint" id="wheel-hint">盤をはじいても回せる</p>
-    <button id="spin-btn" class="btn btn-yolk btn-xl">回す</button>
+    <button id="spin-btn" data-se="spin" class="btn btn-yolk btn-xl">回す</button>
   </div>
 </section>
 </main>
@@ -202,21 +202,21 @@
     <p id="result-text"></p>
     <div id="mugs" aria-hidden="true"></div>
     <p id="result-cap"></p>
-    <button id="replay-btn" class="btn btn-white btn-xl">次のお題へ</button>
+    <button id="replay-btn" data-se="go" class="btn btn-white btn-xl">次のお題へ</button>
   </div>
 </div>
 
 <!-- ============ 設定 ============ -->
 <dialog id="settings" aria-label="設定">
   <div class="sheet" id="sheet-main">
-    <header><h2 tabindex="-1" autofocus>設定</h2><button class="ibtn dark" data-close aria-label="閉じる"><svg><use href="#i-close"/></svg></button></header>
-    <div class="row"><svg><use href="#i-note"/></svg><div><b>BGM</b><small>ゲーム中の音楽</small></div><button class="toggle" id="bgm-toggle" role="switch" aria-label="BGM"></button></div>
-    <div class="row"><svg><use href="#i-sound"/></svg><div><b>効果音</b><small>ボタン・銃声など</small></div><button class="toggle" id="se-toggle" role="switch" aria-label="効果音"></button></div>
+    <header><h2 tabindex="-1" autofocus>設定</h2><button class="ibtn dark" data-close data-se="back" aria-label="閉じる"><svg><use href="#i-close"/></svg></button></header>
+    <div class="row"><svg><use href="#i-note"/></svg><div><b>BGM</b><small>ゲーム中の音楽</small></div><button class="toggle" id="bgm-toggle" data-se="none" role="switch" aria-label="BGM"></button></div>
+    <div class="row"><svg><use href="#i-sound"/></svg><div><b>効果音</b><small>ボタン・銃声など</small></div><button class="toggle" id="se-toggle" data-se="none" role="switch" aria-label="効果音"></button></div>
     <button class="row link" id="settings-ai-btn"><svg><use href="#i-robot"/></svg><div><b>AIジャッジ</b><small id="ai-row-status"></small></div><svg class="chev"><use href="#i-next"/></svg></button>
     <button class="row link" id="settings-rules-btn"><svg><use href="#i-book"/></svg><div><b>ルール説明</b><small>遊び方をもう一度見る</small></div><svg class="chev"><use href="#i-next"/></svg></button>
   </div>
   <div class="sheet" id="sheet-ai" hidden>
-    <header><button class="ibtn dark" id="ai-settings-back-btn" aria-label="設定へ戻る"><svg><use href="#i-back"/></svg></button><h2>AIジャッジの設定</h2><button class="ibtn dark" data-close aria-label="閉じる"><svg><use href="#i-close"/></svg></button></header>
+    <header><button class="ibtn dark" id="ai-settings-back-btn" data-se="back" aria-label="設定へ戻る"><svg><use href="#i-back"/></svg></button><h2>AIジャッジの設定</h2><button class="ibtn dark" data-close data-se="back" aria-label="閉じる"><svg><use href="#i-close"/></svg></button></header>
     <p class="lead">2人対戦用の<wbr>審判です。<wbr>使うには<wbr>Geminiの<wbr>APIキー<wbr>（GoogleのAIを<wbr>呼び出すための<wbr>合言葉）が<wbr>必要です。</p>
     <ol>
       <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> を開く<br>（Googleの<span class="nb">ログインが必要</span>）</li>
@@ -242,8 +242,8 @@
 <audio id="booing" src="booing.mp3" preload="auto"></audio>
 <audio id="main-bgm" src="main-bgm.mp3" preload="auto" loop></audio>
 
-<script src="js/data.js?v=2"></script>
-<script src="js/art.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/art.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>

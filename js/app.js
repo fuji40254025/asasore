@@ -173,7 +173,7 @@ function resetTable() {
 }
 
 $("main-btn").addEventListener("click", drawOdai);
-$("card").addEventListener("click", () => { if (state() === "idle") { playButtonSfx(); drawOdai(); } });
+$("card").addEventListener("click", () => { if (state() === "idle") { playUi("draw"); drawOdai(); } });
 $("redraw-btn").addEventListener("click", drawOdai);
 
 /* ==================== タイマー ==================== */
@@ -273,6 +273,7 @@ function adjust(d) {
   timerRemain = timerSeconds;
   renderTimer();
   replay($("dial-num"), "bump");
+  playUi("step", timerSeconds / 180);
 }
 $("timer-minus").addEventListener("click", () => adjust(-10));
 $("timer-plus").addEventListener("click", () => adjust(10));
@@ -908,6 +909,7 @@ function renderSoundToggles() {
 }
 $("bgm-toggle").addEventListener("click", () => {
   soundSettings.bgm = !soundSettings.bgm;
+  playUi(soundSettings.bgm ? "on" : "off");
   saveSoundSettings();
   renderSoundToggles();
   if (soundSettings.bgm) {
@@ -920,6 +922,7 @@ $("bgm-toggle").addEventListener("click", () => {
 });
 $("se-toggle").addEventListener("click", () => {
   soundSettings.se = !soundSettings.se;
+  playUi("on");                  // オンにしたときだけ鳴る
   saveSoundSettings();
   renderSoundToggles();
   if (!soundSettings.se) [gunshot, countdownSfx, buttonSfx, booingSfx].forEach((a) => a.pause());
@@ -999,10 +1002,77 @@ function blip(freq, len, vol, type) {
   o.start(t); o.stop(t + len + .01);
 }
 
-/* --- 全ボタン共通の「ぷに」音＆BGM起動 --- */
+/* --- ボタンの効果音 ---
+   index.html の data-se で、ボタンごとに種類を決める（書いていないボタンは「ぷに」）。
+   go=始める・次へ進む / draw=カードを引く / pour=栓を抜いて注ぐ / doom=ルーレットへ / spin=盤を回す
+   judge=木づち / back=戻る・閉じる / page=ページ送り / step=秒数の増減 / on・off=切り替え / none=鳴らさない */
+const noiseOf = new WeakMap();
+function noise(c) {
+  if (!noiseOf.has(c)) {
+    const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    noiseOf.set(c, b);
+  }
+  const n = c.createBufferSource();
+  n.buffer = noiseOf.get(c); n.loop = true;
+  return n;
+}
+const UI_GAIN = { go: 1.5, draw: 1.6, pour: 1.25, doom: .8, spin: 2.6, judge: .8, back: 2.1, page: 2.1, step: 1.9, on: 2, off: 2 };   // 音量を「ぷに」にそろえる
+function uiSound(c, dest, t, kind, x = 0) {
+  const out = c.createGain();
+  out.gain.value = UI_GAIN[kind] || 1;
+  out.connect(dest);
+  // 音の高さがある音。f→f2 に動きながら消える
+  const tone = (at, f, f2, len, vol, type = "sine") => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t + at); o.frequency.exponentialRampToValueAtTime(f2, t + at + len);
+    g.gain.setValueAtTime(.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + .006); g.gain.exponentialRampToValueAtTime(.0001, t + at + len);
+    o.connect(g); g.connect(out); o.start(t + at); o.stop(t + at + len + .02);
+  };
+  // 息や泡のような音
+  const air = (at, f, f2, len, vol, q = 1, type = "bandpass", rise = .3) => {
+    const n = noise(c), b = c.createBiquadFilter(), g = c.createGain();
+    b.type = type; b.Q.value = q;
+    b.frequency.setValueAtTime(f, t + at); b.frequency.exponentialRampToValueAtTime(f2, t + at + len);
+    g.gain.setValueAtTime(.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + len * rise); g.gain.exponentialRampToValueAtTime(.0001, t + at + len);
+    n.connect(b); b.connect(g); g.connect(out); n.start(t + at, Math.random() * .5); n.stop(t + at + len + .02);
+  };
+  const bell = (at, f, vol) => { tone(at, f, f, .42, vol); tone(at, f * 2, f * 2, .22, vol * .35); tone(at, f * 3.01, f * 3, .09, vol * .2); };
+  const wood = (at, vol) => { tone(at, 880, 520, .07, vol, "triangle"); tone(at, 1900, 1300, .03, vol * .5, "square"); air(at, 2400, 1200, .035, vol * .8, 1.2, "bandpass", .05); };
+  switch (kind) {
+    case "go": bell(0, 523.25, .3); bell(.075, 659.25, .3); bell(.15, 1046.5, .36); break;
+    case "draw": air(0, 900, 5200, .17, .9, .9, "bandpass", .55); air(.15, 3200, 1500, .05, .6, 1, "bandpass", .05); break;
+    case "pour": tone(0, 260, 920, .055, .7); air(0, 1500, 900, .05, .7, .8, "bandpass", .05); air(.07, 5200, 7600, .85, .2, .5, "highpass", .12); [.2, .31, .4, .52, .61].forEach((a, i) => tone(a, 620 + i * 90, 980 + i * 120, .06, .1)); break;
+    case "doom": tone(0, 340, 82, .6, .6); tone(.01, 196, 185, .85, .2, "sawtooth"); tone(.01, 277.2, 261, .8, .17, "sawtooth"); air(0, 1100, 160, .2, .6, .7, "lowpass", .04);   // スマホの小さなスピーカーでも聞こえる高さにする break;
+    case "spin": air(0, 260, 2600, .5, 1, 1.4, "bandpass", .6); tone(0, 130, 520, .42, .3, "triangle"); break;
+    case "judge": wood(0, .75); wood(.17, .9); break;
+    case "back": tone(0, 620, 400, .075, .42); tone(.07, 420, 250, .1, .42); break;
+    case "page": air(0, 2600, 5200, .1, .6, .9, "bandpass", .4); tone(.03, 700, 880, .06, .18); break;
+    case "step": { const f = 420 * Math.pow(2, x * 1.6); tone(0, f, f * 1.12, .085, .5, "triangle"); break; }
+    case "on": tone(0, 560, 580, .08, .4, "triangle"); tone(.08, 840, 860, .13, .45, "triangle"); break;
+    case "off": tone(0, 640, 620, .08, .4, "triangle"); tone(.08, 400, 380, .13, .45, "triangle"); break;
+  }
+}
+function playUi(kind, x) {
+  if (!soundSettings.se || kind === "none") return;
+  if (!kind) { playButtonSfx(); return; }
+  initBgmGain();
+  if (!bgmCtx) { playButtonSfx(); return; }      // 合成できない端末では「ぷに」で代える
+  if (bgmCtx.state !== "running") bgmCtx.resume().catch(() => {});
+  uiSound(bgmCtx, bgmCtx.destination, bgmCtx.currentTime + .005, kind, x);
+}
+function seOf(btn) {
+  if (btn.id === "ai-judge-btn" && judgeAct) return "";                                              // 「設定をひらく」などのとき
+  if (btn.id === "rules-next" && ruleAt() === rulesDots.length - 1) return "go";
+  return btn.dataset.se;
+}
+
+/* --- 全ボタンの音とBGMの起動は、ここで一括して拾う --- */
 document.addEventListener("click", (e) => {
   userTouched = true;
-  if (e.target.closest("button")) { playButtonSfx(); buzz(8); }
+  const btn = e.target.closest("button");
+  if (btn) { playUi(seOf(btn)); buzz(8); }
   // ルーレット画面以外ならBGMを流す（初回タップでの起動もここで担保）
   if (current !== "roulette-screen") startMainBgm();
 }, true);
