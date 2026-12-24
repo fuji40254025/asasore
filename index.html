@@ -1,1669 +1,249 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-phase="0">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>朝までそれ正解 〜地元ルール〜</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-  html, body {
-    height: 100%;
-    background: #14213d;
-    color: #fff;
-    font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
-    overflow: hidden;
-  }
-
-  /* メイン画面：明るく楽しいパーティー配色 */
-  body {
-    background:
-      radial-gradient(ellipse at 50% 0%, rgba(255, 200, 60, 0.30), transparent 55%),
-      radial-gradient(ellipse at 80% 100%, rgba(80, 200, 255, 0.30), transparent 55%),
-      radial-gradient(ellipse at 15% 90%, rgba(255, 110, 180, 0.28), transparent 55%),
-      linear-gradient(160deg, #2b3a8c, #1a2456 70%, #141a3d);
-  }
-
-  .screen {
-    display: none;
-    height: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 16px;
-    position: relative;
-  }
-  .screen.active { display: flex; }
-
-  /* ============ メイン画面 ============ */
-
-  #odai-area {
-    flex: 0 0 auto;
-    width: 100%;
-    height: 36vh;          /* お題の文字数に関わらず固定→ボタン位置を不動にする */
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 6vh 12px 0;
-  }
-
-  #odai-placeholder {
-    color: #b9c6ff;
-    font-size: 1.05rem;
-    font-weight: bold;
-    letter-spacing: 0.1em;
-  }
-
-  #odai-text {
-    display: none;
-    animation: odaiPop 0.35s ease-out;
-  }
-  @keyframes odaiPop {
-    0% { transform: scale(0.6); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-
-  .odai-line1 {
-    font-size: clamp(2.2rem, 11vw, 4.2rem);
-    font-weight: 900;
-    color: #ffe066;
-    text-shadow: 0 0 18px rgba(255, 220, 100, 0.5), 0 2px 4px rgba(0,0,0,0.6);
-    line-height: 1.2;
-  }
-  .odai-line1 .kana {
-    font-size: clamp(3rem, 15vw, 5.6rem);
-    color: #ff5fa2;
-    text-shadow: 0 0 22px rgba(255, 110, 180, 0.7), 0 2px 4px rgba(0,0,0,0.6);
-    padding: 0 0.08em;
-  }
-  .odai-line2 {
-    margin-top: 10px;
-    font-size: clamp(1.5rem, 7vw, 2.8rem);
-    font-weight: 900;
-    color: #ffffff;
-    text-shadow: 0 0 14px rgba(255, 255, 255, 0.25), 0 2px 4px #000;
-    line-height: 1.35;
-  }
-
-  #main-btn {
-    flex: 0 0 auto;
-    margin-top: 20px;   /* お題との間隔（従来の約半分） */
-    width: min(52vw, 230px);
-    height: min(52vw, 230px);
-    border-radius: 50%;
-    border: 4px solid #ffcf4d;
-    background: radial-gradient(circle at 35% 30%, #ff8a3d, #ff5fa2 55%, #c83fb0);
-    color: #fff;
-    font-size: clamp(1.5rem, 7vw, 2.2rem);
-    font-weight: 900;
-    letter-spacing: 0.15em;
-    cursor: pointer;
-    box-shadow: 0 0 35px rgba(255, 130, 80, 0.55), inset 0 -8px 18px rgba(0,0,0,0.25);
-    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
-    transition: transform 0.08s;
-    touch-action: manipulation;
-  }
-  #main-btn:active { transform: scale(0.94); }
-
-  /* ============ タイトル画面 ============ */
-
-  #title-screen {
-    justify-content: center;
-    gap: 5vh;
-  }
-
-  #title-logo {
-    text-align: center;
-    animation: odaiPop 0.5s ease-out;
-  }
-  #title-logo .title-main {
-    font-size: clamp(2.6rem, 13vw, 5rem);
-    font-weight: 900;
-    line-height: 1.25;
-    letter-spacing: 0.06em;
-    background: linear-gradient(180deg, #ffe066, #ff8a3d 55%, #ff5fa2);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.55)) drop-shadow(0 0 22px rgba(255,160,80,0.35));
-  }
-  #title-logo .title-sub {
-    margin-top: 12px;
-    font-size: clamp(0.95rem, 4.5vw, 1.3rem);
-    font-weight: 900;
-    color: #b9c6ff;
-    letter-spacing: 0.35em;
-  }
-
-  .title-btn {
-    display: block;
-    width: min(72vw, 320px);
-    padding: 18px 0;
-    border-radius: 16px;
-    font-size: 1.35rem;
-    font-weight: 900;
-    letter-spacing: 0.2em;
-    cursor: pointer;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
-    touch-action: manipulation;
-    transition: transform 0.08s;
-  }
-  .title-btn:active { transform: scale(0.95); }
-
-  #start-btn {
-    border: 3px solid #ffcf4d;
-    background: radial-gradient(circle at 35% 30%, #ff8a3d, #ff5fa2 70%, #c83fb0);
-    color: #fff;
-    box-shadow: 0 0 30px rgba(255, 130, 80, 0.55);
-    animation: bannerPulse 2s infinite;
-  }
-  #rules-btn {
-    border: 2px solid #2ec5d3;
-    background: linear-gradient(180deg, #34d1c5, #1f8fb0);
-    color: #fff;
-    box-shadow: 0 0 18px rgba(60, 200, 210, 0.4);
-  }
-
-  /* ============ ルール説明画面 ============ */
-
-  #rules-screen {
-    justify-content: flex-start;
-    overflow-y: auto;
-    padding-bottom: 32px;
-  }
-
-  #rules-title {
-    margin-top: 20px;
-    font-size: clamp(1.5rem, 7vw, 2.2rem);
-    font-weight: 900;
-    color: #ffe066;
-    letter-spacing: 0.15em;
-    text-shadow: 0 0 14px rgba(255, 220, 100, 0.4), 0 2px 4px rgba(0,0,0,0.5);
-  }
-
-  #rules-list {
-    width: min(92vw, 480px);
-    margin-top: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .rule-card {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 14px;
-    padding: 14px 16px;
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-  }
-  .rule-num {
-    flex: 0 0 auto;
-    width: 34px; height: 34px;
-    border-radius: 50%;
-    background: linear-gradient(160deg, #ff8a3d, #ff5fa2);
-    color: #fff;
-    font-weight: 900;
-    font-size: 1.05rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
-  }
-  .rule-body { font-size: 0.98rem; line-height: 1.65; font-weight: bold; color: #f2f4ff; }
-  .rule-body .accent { color: #ffe066; }
-  .rule-body .danger { color: #ff8a9b; }
-  .rule-note {
-    width: min(92vw, 480px);
-    margin-top: 14px;
-    font-size: 0.85rem;
-    line-height: 1.7;
-    color: #b9c6ff;
-    font-weight: bold;
-    text-align: center;
-  }
-
-  #rules-back-btn {
-    margin-top: 22px;
-    width: min(72vw, 320px);
-    padding: 15px 0;
-    border-radius: 14px;
-    border: 2px solid rgba(255,255,255,0.35);
-    background: rgba(255,255,255,0.12);
-    color: #fff;
-    font-size: 1.15rem;
-    font-weight: 900;
-    letter-spacing: 0.2em;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  #rules-back-btn:active { transform: scale(0.95); }
-
-  /* ============ タイマー ============ */
-
-  #timer-area {
-    flex: 0 0 auto;
-    position: relative;        /* 看板をこの右上に固定する基準 */
-    margin-top: 86px;          /* ボタンとの間隔（タイマーを少し下げる） */
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding-bottom: 4px;
-  }
-
-  #timer-display {
-    font-size: clamp(3rem, 14vw, 4.5rem);
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    color: #fff;
-    text-shadow: 0 0 12px rgba(120,200,255,0.4), 0 2px 4px rgba(0,0,0,0.5);
-    line-height: 1;
-  }
-  #timer-display.warning { color: #ff7b3d; animation: timerBlink 0.5s infinite; }
-  @keyframes timerBlink { 50% { opacity: 0.35; } }
-
-  #timer-finished {
-    display: none;
-    font-size: clamp(1.4rem, 7vw, 2.2rem);
-    font-weight: 900;
-    color: #ffd24d;
-    text-shadow: 0 0 16px rgba(255,200,60,0.7);
-    animation: timerBlink 0.6s infinite;
-  }
-
-  .timer-controls { display: flex; gap: 12px; align-items: center; }
-
-  .timer-adjust {
-    width: 56px; height: 44px;
-    background: rgba(255,255,255,0.12);
-    border: 2px solid rgba(255,255,255,0.3);
-    border-radius: 10px;
-    color: #fff;
-    font-size: 1rem;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  .timer-adjust:active { background: rgba(255,255,255,0.22); }
-
-  #timer-btn {
-    min-width: 150px;
-    padding: 12px 26px;
-    border-radius: 12px;
-    border: 2px solid #2ec5d3;
-    background: linear-gradient(180deg, #34d1c5, #1f8fb0);
-    color: #fff;
-    font-size: 1.25rem;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    cursor: pointer;
-    box-shadow: 0 0 18px rgba(60, 200, 210, 0.45);
-    text-shadow: 0 1px 3px rgba(0,0,0,0.4);
-    touch-action: manipulation;
-  }
-  #timer-btn:active { transform: scale(0.96); }
-  #timer-btn.running {
-    border-color: #ffb13d;
-    background: linear-gradient(180deg, #ffb13d, #e07b1f);
-    box-shadow: 0 0 18px rgba(255, 170, 60, 0.45);
-  }
-
-  /* ============ ルーレットへの禍々しい看板 ============ */
-
-  /* タイマーの右上に固定する、丸い禍々しいボタン。タイマーと一緒に動く */
-  #roulette-banner {
-    position: absolute;
-    right: -12px;
-    top: -80px;
-    width: 74px;
-    height: 74px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 38% 32%, #9b1530, #4a0010 58%, #18000a);
-    border: 2px solid #c41236;
-    color: #ff7383;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    font-size: 0.6rem;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    box-shadow: 0 0 14px rgba(200, 20, 45, 0.6), inset 0 -4px 10px rgba(0,0,0,0.5);
-    animation: bannerPulse 1.7s infinite;
-    text-shadow: 0 0 6px rgba(255, 50, 70, 0.8);
-    user-select: none;
-    touch-action: manipulation;
-    z-index: 5;
-  }
-  #roulette-banner .skull { font-size: 1.55rem; line-height: 1; filter: drop-shadow(0 0 3px rgba(255,40,60,0.6)); }
-  @keyframes bannerPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 12px rgba(200, 20, 45, 0.5), inset 0 -4px 10px rgba(0,0,0,0.5); }
-    50% { transform: scale(1.07); box-shadow: 0 0 24px rgba(225, 30, 55, 0.9), inset 0 -4px 10px rgba(0,0,0,0.5); }
-  }
-  #roulette-banner:active { transform: scale(0.92); }
-
-  /* タイマー左上のAIジャッジボタン（2人対戦用） */
-  #ai-banner {
-    position: absolute;
-    left: -12px;
-    top: -80px;
-    width: 74px;
-    height: 74px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 38% 32%, #37c8e8, #16619f 58%, #0a1f3d);
-    border: 2px solid #2ec5d3;
-    color: #aef1ff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    font-size: 0.6rem;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    box-shadow: 0 0 14px rgba(50, 190, 230, 0.55), inset 0 -4px 10px rgba(0,0,0,0.5);
-    text-shadow: 0 0 6px rgba(120, 230, 255, 0.8);
-    user-select: none;
-    touch-action: manipulation;
-    z-index: 5;
-  }
-  #ai-banner .robot { font-size: 1.55rem; line-height: 1; }
-  #ai-banner:active { transform: scale(0.92); }
-
-  /* ============ AIジャッジ画面・AI設定画面 ============ */
-
-  #ai-screen, #ai-settings-screen {
-    justify-content: flex-start;
-    overflow-y: auto;
-    padding-bottom: 32px;
-  }
-
-  .ai-title {
-    margin-top: 56px;
-    font-size: clamp(1.4rem, 6.5vw, 2rem);
-    font-weight: 900;
-    color: #7fe3ff;
-    letter-spacing: 0.12em;
-    text-shadow: 0 0 14px rgba(80, 200, 255, 0.5);
-  }
-
-  #ai-odai-display {
-    width: min(92vw, 480px);
-    margin-top: 14px;
-    padding: 14px;
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 14px;
-    text-align: center;
-    font-size: 1.05rem;
-    font-weight: 900;
-    line-height: 1.6;
-    color: #ffe066;
-  }
-
-  .ai-input-row {
-    width: min(92vw, 480px);
-    margin-top: 12px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .ai-input-label {
-    flex: 0 0 auto;
-    width: 34px; height: 34px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 900; color: #fff;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
-  }
-  .ai-input-label.a { background: linear-gradient(160deg, #ff8a3d, #ff5fa2); }
-  .ai-input-label.b { background: linear-gradient(160deg, #34d1c5, #1f8fb0); }
-  .ai-input {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: 13px 14px;
-    border-radius: 12px;
-    border: 2px solid rgba(255,255,255,0.25);
-    background: rgba(0,0,20,0.35);
-    color: #fff;
-    font-size: 1.05rem;
-    font-weight: bold;
-    outline: none;
-  }
-  .ai-input:focus { border-color: #2ec5d3; }
-
-  #ai-judge-btn {
-    margin-top: 18px;
-    width: min(72vw, 320px);
-    padding: 16px 0;
-    border-radius: 14px;
-    border: 3px solid #2ec5d3;
-    background: linear-gradient(180deg, #34d1c5, #14588a);
-    color: #fff;
-    font-size: 1.3rem;
-    font-weight: 900;
-    letter-spacing: 0.2em;
-    cursor: pointer;
-    box-shadow: 0 0 22px rgba(60, 200, 230, 0.5);
-    touch-action: manipulation;
-  }
-  #ai-judge-btn:active { transform: scale(0.95); }
-  #ai-judge-btn:disabled { opacity: 0.45; pointer-events: none; }
-
-  #ai-result {
-    display: none;
-    width: min(92vw, 480px);
-    margin-top: 18px;
-    padding: 18px 16px;
-    background: rgba(255, 40, 70, 0.12);
-    border: 2px solid rgba(255, 60, 90, 0.5);
-    border-radius: 16px;
-    text-align: center;
-    animation: odaiPop 0.35s ease-out;
-  }
-  #ai-result .verdict {
-    font-size: clamp(1.6rem, 8vw, 2.4rem);
-    font-weight: 900;
-    color: #ff5f73;
-    text-shadow: 0 0 14px rgba(255, 60, 90, 0.6);
-  }
-  #ai-result .reason {
-    margin-top: 10px;
-    font-size: 0.98rem;
-    font-weight: bold;
-    line-height: 1.7;
-    color: #ffe3e8;
-  }
-
-  #ai-error {
-    display: none;
-    width: min(92vw, 480px);
-    margin-top: 14px;
-    padding: 12px 14px;
-    background: rgba(255, 170, 40, 0.12);
-    border: 1px solid rgba(255, 190, 80, 0.5);
-    border-radius: 12px;
-    font-size: 0.9rem;
-    font-weight: bold;
-    line-height: 1.6;
-    color: #ffd9a0;
-    text-align: center;
-  }
-
-  #ai-to-roulette-btn {
-    display: none;
-    margin-top: 16px;
-    width: min(72vw, 320px);
-    padding: 14px 0;
-    border-radius: 14px;
-    border: 3px solid #c41236;
-    background: radial-gradient(circle at 35% 30%, #9b1530, #4a0010 75%);
-    color: #ff9aa8;
-    font-size: 1.15rem;
-    font-weight: 900;
-    letter-spacing: 0.15em;
-    cursor: pointer;
-    box-shadow: 0 0 18px rgba(200, 20, 45, 0.5);
-    touch-action: manipulation;
-  }
-  #ai-to-roulette-btn:active { transform: scale(0.95); }
-
-  /* AI設定画面 */
-  .ai-settings-note {
-    width: min(92vw, 480px);
-    margin-top: 14px;
-    font-size: 0.88rem;
-    line-height: 1.7;
-    color: #b9c6ff;
-    font-weight: bold;
-  }
-  #ai-key-input {
-    width: min(92vw, 480px);
-    margin-top: 14px;
-    padding: 13px 14px;
-    border-radius: 12px;
-    border: 2px solid rgba(255,255,255,0.25);
-    background: rgba(0,0,20,0.35);
-    color: #fff;
-    font-size: 0.95rem;
-    outline: none;
-  }
-  #ai-key-input:focus { border-color: #2ec5d3; }
-  #ai-key-status {
-    margin-top: 12px;
-    font-size: 0.95rem;
-    font-weight: 900;
-  }
-  .ai-settings-btns {
-    margin-top: 16px;
-    display: flex;
-    gap: 12px;
-  }
-  .ai-set-btn {
-    padding: 13px 26px;
-    border-radius: 12px;
-    font-size: 1.05rem;
-    font-weight: 900;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  #ai-key-save {
-    border: 2px solid #2ec5d3;
-    background: linear-gradient(180deg, #34d1c5, #1f8fb0);
-    color: #fff;
-  }
-  #ai-key-delete {
-    border: 2px solid rgba(255,255,255,0.3);
-    background: rgba(255,255,255,0.1);
-    color: #ffb3bd;
-  }
-  .ai-set-btn:active { transform: scale(0.95); }
-
-  /* タイトル画面の設定リンク */
-  #settings-link {
-    margin-top: -1vh;
-    background: none;
-    border: none;
-    color: #8fa2e8;
-    font-size: 0.92rem;
-    font-weight: bold;
-    letter-spacing: 0.1em;
-    cursor: pointer;
-    text-decoration: underline;
-    touch-action: manipulation;
-  }
-
-  /* ============ 設定画面 ============ */
-
-  #settings-screen {
-    justify-content: flex-start;
-    overflow-y: auto;
-    padding-bottom: 32px;
-  }
-
-  .settings-row {
-    width: min(92vw, 480px);
-    margin-top: 14px;
-    padding: 16px 18px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .settings-label { font-size: 1.05rem; font-weight: 900; color: #f2f4ff; }
-  .settings-sub { margin-top: 3px; font-size: 0.78rem; font-weight: bold; color: #b9c6ff; line-height: 1.5; }
-
-  .toggle {
-    position: relative;
-    flex: 0 0 auto;
-    width: 64px;
-    height: 34px;
-    border-radius: 17px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    background: rgba(0, 0, 20, 0.45);
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
-    touch-action: manipulation;
-  }
-  .toggle::after {
-    content: "";
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: #8f9ac4;
-    transition: left 0.2s, background 0.2s;
-  }
-  .toggle.on {
-    background: linear-gradient(180deg, #34d1c5, #1f8fb0);
-    border-color: #2ec5d3;
-  }
-  .toggle.on::after { left: 33px; background: #fff; }
-
-  #settings-ai-btn, #settings-back-btn {
-    margin-top: 22px;
-    width: min(72vw, 320px);
-    padding: 15px 0;
-    border-radius: 14px;
-    border: 2px solid rgba(255,255,255,0.35);
-    background: rgba(255,255,255,0.12);
-    color: #fff;
-    font-size: 1.05rem;
-    font-weight: 900;
-    letter-spacing: 0.15em;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  #settings-ai-btn {
-    border-color: #2ec5d3;
-    background: linear-gradient(180deg, #34d1c5, #1f8fb0);
-    box-shadow: 0 0 18px rgba(60, 200, 210, 0.4);
-  }
-  #settings-ai-btn:active, #settings-back-btn:active { transform: scale(0.95); }
-
-  /* ============ ルーレット画面 ============ */
-
-  #roulette-screen { justify-content: flex-start; gap: 8px; }
-
-  #back-btn, .screen-back-btn {
-    position: absolute;
-    top: 14px; left: 12px;
-    padding: 8px 14px;
-    background: #1d1d22;
-    border: 2px solid #3a3a42;
-    border-radius: 8px;
-    color: #cfc8ba;
-    font-size: 0.9rem;
-    font-weight: bold;
-    cursor: pointer;
-    z-index: 5;
-  }
-
-  #wheel-title {
-    margin-top: 52px;
-    font-size: clamp(1.2rem, 6vw, 1.8rem);
-    font-weight: 900;
-    color: #ff9c9c;
-    text-shadow: 0 0 12px rgba(255, 60, 60, 0.5);
-    letter-spacing: 0.08em;
-    text-align: center;
-  }
-  #wheel-subtitle {
-    font-size: 0.85rem;
-    color: #8a8276;
-    letter-spacing: 0.15em;
-  }
-
-  #wheel-wrap {
-    position: relative;
-    width: min(86vw, 380px);
-    height: min(86vw, 380px);
-    margin-top: 6px;
-  }
-  #wheel-canvas { width: 100%; height: 100%; display: block; }
-
-  /* 中心のドクロ：キャンバスと違いHTMLなら常にど真ん中に固定できる */
-  #wheel-center-skull {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: clamp(1.8rem, 8vw, 2.6rem);
-    line-height: 1;
-    z-index: 2;
-    pointer-events: none;
-    user-select: none;
-  }
-
-  #wheel-pointer {
-    position: absolute;
-    top: -6px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0; height: 0;
-    border-left: 16px solid transparent;
-    border-right: 16px solid transparent;
-    border-top: 30px solid #ffd86b;
-    filter: drop-shadow(0 0 6px rgba(255, 200, 80, 0.8));
-    z-index: 3;
-  }
-
-  #spin-btn {
-    margin-top: 10px;
-    padding: 16px 52px;
-    border-radius: 14px;
-    border: 3px solid #8a1c1c;
-    background: radial-gradient(circle at 35% 30%, #c0392b, #7a1010 70%);
-    color: #ffe9c9;
-    font-size: 1.5rem;
-    font-weight: 900;
-    letter-spacing: 0.25em;
-    cursor: pointer;
-    box-shadow: 0 0 24px rgba(200, 30, 30, 0.45);
-    text-shadow: 0 2px 4px #000;
-    touch-action: manipulation;
-  }
-  #spin-btn:active { transform: scale(0.95); }
-  #spin-btn:disabled { opacity: 0.35; pointer-events: none; }
-
-  /* ============ 結果オーバーレイ ============ */
-
-  #result-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 0, 0, 0.82);
-    z-index: 50;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5vh;
-  }
-  #result-overlay.show { display: flex; }
-
-  #result-text {
-    font-size: clamp(5rem, 30vw, 13rem);
-    font-weight: 900;
-    color: #ff2222;
-    text-shadow:
-      0 0 30px rgba(255, 0, 0, 0.9),
-      0 0 80px rgba(255, 0, 0, 0.5),
-      0 4px 8px #000;
-    animation: resultSlam 0.3s ease-out;
-    white-space: nowrap;
-    line-height: 1;
-  }
-  @keyframes resultSlam {
-    0% { transform: scale(3); opacity: 0; }
-    70% { transform: scale(0.92); opacity: 1; }
-    100% { transform: scale(1); }
-  }
-
-  #result-label {
-    font-size: clamp(1.1rem, 5vw, 1.6rem);
-    font-weight: 900;
-    color: #ffd86b;
-    letter-spacing: 0.3em;
-    text-shadow: 0 0 10px rgba(255, 200, 80, 0.6);
-  }
-
-  #replay-btn {
-    display: none;
-    padding: 16px 44px;
-    border-radius: 14px;
-    border: 3px solid #1c5a8a;
-    background: linear-gradient(180deg, #2980b9, #14496e);
-    color: #eaf6ff;
-    font-size: 1.3rem;
-    font-weight: 900;
-    letter-spacing: 0.15em;
-    cursor: pointer;
-    box-shadow: 0 0 22px rgba(50, 140, 210, 0.45);
-    text-shadow: 0 1px 3px #000;
-    touch-action: manipulation;
-    animation: odaiPop 0.3s ease-out;
-  }
-  #replay-btn:active { transform: scale(0.95); }
-
-  /* ゲーム画面左上の「タイトルへ戻る」ボタン */
-  #to-title-btn {
-    position: absolute;
-    top: 14px; left: 12px;
-    padding: 8px 14px;
-    background: rgba(255,255,255,0.12);
-    border: 2px solid rgba(255,255,255,0.3);
-    border-radius: 8px;
-    color: #dfe6ff;
-    font-size: 0.9rem;
-    font-weight: bold;
-    cursor: pointer;
-    touch-action: manipulation;
-    z-index: 5;
-  }
-  #to-title-btn:active { transform: scale(0.95); }
-</style>
+<meta name="description" content="お題を引いて、考えて、せーので発表。みんなで遊ぶ飲み会パーティーゲーム。">
+<meta name="theme-color" content="#2E3A9E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="それ正解">
+<meta property="og:title" content="朝までそれ正解 〜地元ルール〜">
+<meta property="og:description" content="お題を引いて、考えて、せーので発表。みんなで遊ぶ飲み会パーティーゲーム。">
+<meta property="og:image" content="https://fuji40254025.github.io/asasore/icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/dela.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/zen-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 
-<!-- ============ タイトル画面 ============ -->
-<div id="title-screen" class="screen active">
-  <div id="title-logo">
-    <div class="title-main">朝まで<br>それ正解</div>
-    <div class="title-sub">🍻 飲み会パーティーゲーム 🍻</div>
-  </div>
-  <button id="start-btn" class="title-btn">始める</button>
-  <button id="rules-btn" class="title-btn">ルール説明</button>
-  <button id="settings-link">⚙️ 設定</button>
+<!-- 絵の部品（アイコン） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9.5 5 16 12l-6.5 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13L18.5 12z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M19.5 2.800v5.400h-5.400z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><g fill="currentColor"><g id="gt"><rect x="9.7" y="1.5" width="4.6" height="21" rx="1.8"/></g><rect x="9.7" y="1.5" width="4.6" height="21" rx="1.8" transform="rotate(60 12 12)"/><rect x="9.7" y="1.5" width="4.6" height="21" rx="1.8" transform="rotate(120 12 12)"/></g><circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="4.2"/><circle cx="12" cy="12" r="3.5" class="i-hole"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C9.5 4.7 6.5 4.3 3 4.500v13.800c3.5-.2 6.5.2 9 2 2.5-1.8 5.5-2.2 9-2V4.500c-3.5-.2-6.5.2-9 2z" fill="currentColor"/><path d="M12 7v12.5" stroke="#fff" stroke-width="1.8"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><path d="M12 2.500v3.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="2.9" r="1.9" fill="currentColor"/><rect x="3" y="6" width="18" height="14.5" rx="5" fill="currentColor"/><rect x="5.8" y="9" width="12.4" height="8.3" rx="3.2" fill="#fff"/><circle cx="9.3" cy="13" r="1.7" fill="currentColor"/><circle cx="14.7" cy="13" r="1.7" fill="currentColor"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2.5 5.8 2.5 10.800c0 3 1.4 5.2 3.5 6.500v2.900c0 1 .8 1.8 1.8 1.800h8.400c1 0 1.8-.8 1.8-1.800v-2.900c2.1-1.3 3.5-3.5 3.5-6.500C21.5 5.8 17.5 2 12 2z" fill="currentColor"/><g class="i-hole"><ellipse cx="8.2" cy="11.3" rx="2.4" ry="2.7"/><ellipse cx="15.8" cy="11.3" rx="2.4" ry="2.7"/><path d="M12 14l1.4 2.500h-2.800z"/><rect x="9.3" y="18.8" width="1.3" height="3.2"/><rect x="13.4" y="18.8" width="1.3" height="3.2"/></g></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17.500V5.500l10-2v12" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><ellipse cx="6.3" cy="17.8" rx="3.6" ry="3" fill="currentColor"/><ellipse cx="16.3" cy="15.8" rx="3.6" ry="3" fill="currentColor"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9.500v5h3.500L12 19V5L6.5 9.500z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6a8.7 8.7 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.800A8.8 8.8 0 0 1 9.2 4a8.8 8.8 0 1 0 10.8 10.800z" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.2" fill="currentColor"/><path d="M12 1.800v2.400M12 19.800v2.400M1.8 12h2.400M19.8 12h2.400M4.8 4.800l1.7 1.700M17.5 17.500l1.7 1.700M4.8 19.200l1.7-1.700M17.5 6.500l1.7-1.7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- ============ 背景：夕方から朝まで進む横丁 ============ -->
+<div id="world" aria-hidden="true">
+  <div class="sky s0"></div><div class="sky s1"></div><div class="sky s2"></div><div class="sky s3"></div><div class="sky s4"></div>
+  <div class="stars"></div>
+  <div class="moon"></div>
+  <div class="sun"></div>
+  <div id="city"></div>
 </div>
 
-<!-- ============ 設定画面 ============ -->
-<div id="settings-screen" class="screen">
-  <div class="ai-title">⚙️ 設定</div>
-  <div class="settings-row">
-    <div>
-      <div class="settings-label">🎵 BGM</div>
-      <div class="settings-sub">メイン画面・ルーレットの音楽</div>
-    </div>
-    <button class="toggle" id="bgm-toggle" aria-label="BGMのオンオフ"></button>
+<!-- ============ 考える時間：画面が満ちていくビール ============ -->
+<div id="beer" aria-hidden="true">
+  <div class="foam">
+    <svg viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0 34C25 8 60 8 85 28 105 6 150 4 172 28 200 10 235 10 256 30 285 6 330 8 350 28 372 12 388 18 400 34 425 8 460 8 485 28 505 6 550 4 572 28 600 10 635 10 656 30 685 6 730 8 750 28 772 12 788 18 800 34V60H0z" fill="#FFF7E3"/></svg>
   </div>
-  <div class="settings-row">
-    <div>
-      <div class="settings-label">🔊 効果音（SE）</div>
-      <div class="settings-sub">ボタン音・銃声・カウントダウンなど</div>
-    </div>
-    <button class="toggle" id="se-toggle" aria-label="効果音のオンオフ"></button>
-  </div>
-  <button id="settings-ai-btn">🤖 AIジャッジ設定</button>
-  <button id="settings-back-btn">← タイトルへ</button>
+  <div class="liquid"></div>
 </div>
+<canvas id="fx" aria-hidden="true"></canvas>
 
-<!-- ============ AI設定画面 ============ -->
-<div id="ai-settings-screen" class="screen">
-  <button class="screen-back-btn" id="ai-settings-back-btn">← 設定</button>
-  <div class="ai-title">⚙️ AIジャッジ設定</div>
-  <div class="ai-settings-note">
-    AIジャッジ（2人対戦用）を使うには、Gemini APIキーが必要です。<br>
-    <br>
-    1. <b>aistudio.google.com/apikey</b> をブラウザで開く（Googleログイン）<br>
-    2. 「APIキーを作成」を押してコピー<br>
-    3. 下に貼り付けて保存<br>
-    <br>
-    ※キーは<b>この端末の中にだけ</b>保存されます。外部に送信されるのはAIへの質問時のみです。
-  </div>
-  <input id="ai-key-input" type="text" placeholder="ここにAPIキーを貼り付け" autocomplete="off" autocapitalize="off" spellcheck="false">
-  <div id="ai-key-status"></div>
-  <div class="ai-settings-btns">
-    <button id="ai-key-save" class="ai-set-btn">保存</button>
-    <button id="ai-key-delete" class="ai-set-btn">削除</button>
-  </div>
-</div>
+<main id="app">
 
-<!-- ============ AIジャッジ画面 ============ -->
-<div id="ai-screen" class="screen">
-  <button class="screen-back-btn" id="ai-back-btn">← 戻る</button>
-  <div class="ai-title">🤖 AIジャッジ</div>
-  <div id="ai-odai-display"></div>
-  <div class="ai-input-row">
-    <div class="ai-input-label a">A</div>
-    <input class="ai-input" id="ai-answer-a" type="text" placeholder="プレイヤーAの回答" autocomplete="off">
+<!-- ============ タイトル ============ -->
+<section id="title-screen" class="screen active" aria-label="タイトル">
+  <svg class="lanterns" viewBox="0 0 390 120" aria-hidden="true"><path d="M-10 6C90 62 300 62 400 6" fill="none" stroke="#17133B" stroke-width="3"/><g class="sway" style="animation-delay:0s"><path d="M48 30V49" stroke="#17133B" stroke-width="2"/><g transform="translate(48 64) scale(1)"><rect x="-9" y="-19" width="18" height="6" rx="2" fill="#17133B"/><ellipse rx="19" ry="17" fill="#FF4B33"/><path d="M4-16.6c10 2 15 9 15 16.6S14 14.6 4 16.6C9 6 9-6 4-16.6z" fill="#D9301B"/><rect x="-9" y="13" width="18" height="6" rx="2" fill="#17133B"/></g></g><g class="sway" style="animation-delay:-0.7s"><path d="M120 48V67" stroke="#17133B" stroke-width="2"/><g transform="translate(120 82) scale(1)"><rect x="-9" y="-19" width="18" height="6" rx="2" fill="#17133B"/><ellipse rx="19" ry="17" fill="#FF4B33"/><path d="M4-16.6c10 2 15 9 15 16.6S14 14.6 4 16.6C9 6 9-6 4-16.6z" fill="#D9301B"/><rect x="-9" y="13" width="18" height="6" rx="2" fill="#17133B"/></g></g><g class="sway" style="animation-delay:-1.3s"><path d="M195 54V73" stroke="#17133B" stroke-width="2"/><g transform="translate(195 88) scale(1)"><rect x="-9" y="-19" width="18" height="6" rx="2" fill="#17133B"/><ellipse rx="19" ry="17" fill="#FF4B33"/><path d="M4-16.6c10 2 15 9 15 16.6S14 14.6 4 16.6C9 6 9-6 4-16.6z" fill="#D9301B"/><rect x="-9" y="13" width="18" height="6" rx="2" fill="#17133B"/></g></g><g class="sway" style="animation-delay:-0.4s"><path d="M270 48V67" stroke="#17133B" stroke-width="2"/><g transform="translate(270 82) scale(1)"><rect x="-9" y="-19" width="18" height="6" rx="2" fill="#17133B"/><ellipse rx="19" ry="17" fill="#FF4B33"/><path d="M4-16.6c10 2 15 9 15 16.6S14 14.6 4 16.6C9 6 9-6 4-16.6z" fill="#D9301B"/><rect x="-9" y="13" width="18" height="6" rx="2" fill="#17133B"/></g></g><g class="sway" style="animation-delay:-1s"><path d="M342 30V49" stroke="#17133B" stroke-width="2"/><g transform="translate(342 64) scale(1)"><rect x="-9" y="-19" width="18" height="6" rx="2" fill="#17133B"/><ellipse rx="19" ry="17" fill="#FF4B33"/><path d="M4-16.6c10 2 15 9 15 16.6S14 14.6 4 16.6C9 6 9-6 4-16.6z" fill="#D9301B"/><rect x="-9" y="13" width="18" height="6" rx="2" fill="#17133B"/></g></g></svg>
+  <div class="title-art">
+    <div class="disc" aria-hidden="true"></div>
+    <div class="title-bird" data-rooster="cheer" data-legs aria-hidden="true"></div>
+    <h1 class="logo" aria-label="朝までそれ正解">
+      <span class="l1" aria-hidden="true"><i data-c="朝">朝</i><i data-c="ま">ま</i><i data-c="で">で</i></span>
+      <span class="l2" aria-hidden="true"><i data-c="そ">そ</i><i data-c="れ">れ</i><i class="hot" data-c="正">正</i><i class="hot" data-c="解">解</i></span>
+    </h1>
+    <p class="ribbon">飲み会パーティーゲーム</p>
   </div>
-  <div class="ai-input-row">
-    <div class="ai-input-label b">B</div>
-    <input class="ai-input" id="ai-answer-b" type="text" placeholder="プレイヤーBの回答" autocomplete="off">
+  <div class="title-actions">
+    <button id="start-btn" class="btn btn-yolk btn-xl">始める</button>
+    <div class="title-sub" id="title-sub">
+      <button id="restart-btn" class="btn btn-white" hidden>最初から</button>
+      <button id="rules-btn" class="btn btn-white"><svg><use href="#i-book"/></svg><span>ルール<span class="long">説明</span></span></button>
+      <button id="settings-link" class="btn btn-white"><svg><use href="#i-gear"/></svg>設定</button>
+    </div>
+    <p class="fineprint">お酒は20歳から。飲めない人はソフトドリンクで</p>
   </div>
-  <button id="ai-judge-btn">ジャッジ！</button>
-  <div id="ai-error"></div>
-  <div id="ai-result">
-    <div class="verdict"></div>
-    <div class="reason"></div>
-  </div>
-  <button id="ai-to-roulette-btn">☠️ 敗者をルーレットへ</button>
-</div>
+</section>
 
-<!-- ============ ルール説明画面 ============ -->
-<div id="rules-screen" class="screen">
-  <div id="rules-title">― ルール ―</div>
-  <div id="rules-list">
-    <div class="rule-card">
-      <div class="rule-num">1</div>
-      <div class="rule-body">中央のボタンを押すと、お題が出る。<br><span class="accent">「◯から始まる、△△と言えば？」</span></div>
-    </div>
-    <div class="rule-card">
-      <div class="rule-num">2</div>
-      <div class="rule-body">タイマーをスタート！時間内に、お題に合う答えをこっそり考えよう。</div>
-    </div>
-    <div class="rule-card">
-      <div class="rule-num">3</div>
-      <div class="rule-body">時間切れになったら、全員で一斉に発表！</div>
-    </div>
-    <div class="rule-card">
-      <div class="rule-num">4</div>
-      <div class="rule-body">「せーの」で、<span class="danger">一番お題に相応しくない答え</span>を出した人を全員で同時に指差す！</div>
-    </div>
-    <div class="rule-card">
-      <div class="rule-num">5</div>
-      <div class="rule-body">一番指を差された人が<span class="danger">敗者</span>。票が割れて決まらなかったら引き分け（ルーレットなし）。</div>
-    </div>
-    <div class="rule-card">
-      <div class="rule-num">6</div>
-      <div class="rule-body">敗者は<span class="danger">☠️ルーレット</span>へ。止まった数字<span class="accent">（×0〜×3）</span>の杯数を飲む！</div>
-    </div>
-  </div>
-  <div class="rule-note">
-    「大きいもの」に「地球」もアリなら「家族の愛」もアリ。<br>
-    価値観のズレこそがこのゲームの醍醐味。心を込めて指を差せ！
-  </div>
-  <button id="rules-back-btn">← タイトルへ</button>
-</div>
+<!-- ============ ルール説明 ============ -->
+<section id="rules-screen" class="screen" aria-label="ルール説明">
+  <header class="bar">
+    <button class="ibtn" id="rules-back-btn" aria-label="戻る"><svg><use href="#i-back"/></svg></button>
+    <h2 class="bar-title">ルール</h2><span class="ibtn ghost"></span>
+  </header>
+  <div id="rules-list" tabindex="0" aria-label="ルールのカード。横に送って読めます"></div>
+  <div class="dots" id="rules-dots" aria-hidden="true"></div>
+  <div class="foot"><button id="rules-next" class="btn btn-yolk btn-xl">次へ</button></div>
+</section>
 
-<!-- ============ メイン画面 ============ -->
-<div id="game-screen" class="screen">
-  <button id="to-title-btn">← タイトル</button>
+<!-- ============ ゲーム ============ -->
+<section id="game-screen" class="screen" data-state="idle" aria-label="ゲーム">
+  <header class="bar">
+    <button class="ibtn" id="to-title-btn" aria-label="タイトルへ戻る"><svg><use href="#i-back"/></svg></button>
+    <div class="clock" id="clock"><svg><use href="#i-moon"/></svg><span id="clock-text">夜7時</span></div>
+    <button class="ibtn" id="game-settings-btn" aria-label="設定"><svg><use href="#i-gear"/></svg></button>
+  </header>
 
-  <div id="odai-area">
-    <div id="odai-placeholder">↓ ボタンを押してお題を召喚 ↓</div>
-    <div id="odai-text">
-      <div class="odai-line1">「<span class="kana" id="odai-kana"></span>」から始まる</div>
-      <div class="odai-line2"><span id="odai-word"></span>と言えば？</div>
+  <div class="stage">
+    <div class="host" id="host" data-rooster="idle" aria-hidden="true"></div>
+    <div class="deck">
+      <div class="under u2"></div><div class="under u1"></div>
+      <div class="card" id="card">
+        <div class="face back" id="card-back"><span>？</span><p>お題を引いてスタート</p></div>
+        <div class="face front" id="card-front" hidden>
+          <p class="odai-top"><span class="kana" id="odai-kana"></span><span class="kara">から始まる</span></p>
+          <p class="odai-word" id="odai-word"></p>
+          <p class="odai-end">と言えば？</p>
+        </div>
+      </div>
+      <i class="grip g1" aria-hidden="true"></i><i class="grip g2" aria-hidden="true"></i>
+      <button id="again-btn" class="redraw"><svg><use href="#i-redo"/></svg>もう一度計る</button>
+      <button id="redraw-btn" class="redraw"><svg><use href="#i-redo"/></svg>引き直す</button>
     </div>
   </div>
 
-  <button id="main-btn">お題！</button>
+  <div class="count" id="timer-display" role="timer" aria-label="残り時間"></div>
 
-  <div id="timer-area">
-    <div id="roulette-banner"><span class="skull">☠️</span>ルーレット</div>
-    <div id="ai-banner"><span class="robot">🤖</span>AIジャッジ</div>
-    <div id="timer-display">30</div>
-    <div id="timer-finished">🔫 発表せよ！！</div>
-    <div class="timer-controls">
-      <button class="timer-adjust" id="timer-minus">−10</button>
-      <button id="timer-btn">スタート</button>
-      <button class="timer-adjust" id="timer-plus">＋10</button>
+  <div class="panel" id="panel">
+    <div class="stepper" id="stepper">
+      <button class="step" id="timer-minus" aria-label="10秒減らす"><svg><use href="#i-minus"/></svg></button>
+      <div class="dial" id="timer-dial"><span class="dial-label">制限時間</span><span class="dial-num"><b id="dial-num">30</b>秒</span></div>
+      <button class="step" id="timer-plus" aria-label="10秒増やす"><svg><use href="#i-plus"/></svg></button>
+    </div>
+    <p class="callout" id="callout">せーので発表！<wbr>一番ズレた人を指差せ！</p>
+    <button id="main-btn" class="btn btn-yolk btn-xl">お題を引く</button>
+    <button id="timer-btn" class="btn btn-yolk btn-xl"><svg><use href="#i-play"/></svg><span>スタート</span></button>
+    <button id="reset-btn" class="btn btn-ink">リセット</button>
+    <button id="punish-btn" class="btn btn-hot btn-xl"><svg><use href="#i-skull"/></svg>敗者をルーレットへ</button>
+    <div class="dock">
+      <button id="ai-banner" class="btn btn-white"><svg><use href="#i-robot"/></svg>AIジャッジ</button>
+      <button id="roulette-banner" class="btn btn-white"><svg><use href="#i-skull"/></svg>ルーレット</button>
+      <button id="draw-btn" class="btn btn-white">引き分け・次へ</button>
     </div>
   </div>
-</div>
+</section>
 
-<!-- ============ ルーレット画面 ============ -->
-<div id="roulette-screen" class="screen">
-  <button id="back-btn">← 戻る</button>
-  <div id="wheel-title"></div>
-  <div id="wheel-subtitle">― 敗者に杯を ―</div>
+<!-- ============ AIジャッジ ============ -->
+<section id="ai-screen" class="screen" aria-label="AIジャッジ">
+  <header class="bar">
+    <button class="ibtn" id="ai-back-btn" aria-label="ゲームへ戻る"><svg><use href="#i-back"/></svg></button>
+    <h2 class="bar-title">AIジャッジ</h2><span class="ibtn ghost"></span>
+  </header>
+  <div class="ai-body">
+    <p id="ai-odai-display"></p>
+    <div class="versus" id="versus">
+      <label class="side a" id="side-a"><span class="who">A</span><input class="ai-input" id="ai-answer-a" type="text" placeholder="プレイヤーAの回答" autocomplete="off" enterkeyhint="next"><span class="stamp" aria-hidden="true">敗者</span></label>
+      <span class="vs" aria-hidden="true">VS</span>
+      <label class="side b" id="side-b"><span class="who">B</span><input class="ai-input" id="ai-answer-b" type="text" placeholder="プレイヤーBの回答" autocomplete="off" enterkeyhint="done"><span class="stamp" aria-hidden="true">敗者</span></label>
+    </div>
+    <div class="judge">
+      <div class="judge-bird" id="judge-bird" data-rooster="think" aria-hidden="true"></div>
+      <div class="bubble" id="bubble" role="status" aria-live="polite">
+        <p class="verdict" id="verdict"></p><p class="reason" id="reason"></p>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <button id="ai-judge-btn" class="btn btn-yolk btn-xl">ジャッジ！</button>
+    <button id="ai-to-roulette-btn" class="btn btn-hot btn-xl" hidden><svg><use href="#i-skull"/></svg>敗者をルーレットへ</button>
+  </div>
+</section>
+
+<!-- ============ ルーレット ============ -->
+<section id="roulette-screen" class="screen" aria-label="ルーレット">
+  <div class="curtain" aria-hidden="true"></div>
+  <header class="bar">
+    <button class="ibtn" id="back-btn" aria-label="ゲームへ戻る"><svg><use href="#i-back"/></svg></button>
+    <p class="bar-title">敗者に杯を</p><span class="ibtn ghost"></span>
+  </header>
+  <h2 id="wheel-title"></h2>
   <div id="wheel-wrap">
-    <div id="wheel-pointer"></div>
-    <div id="wheel-center-skull">☠️</div>
-    <canvas id="wheel-canvas" width="760" height="760"></canvas>
+    <div class="wheel-bird" id="wheel-bird" data-rooster="evil" aria-hidden="true"></div>
+    <div class="wheel-rim" id="wheel-rim" aria-hidden="true"></div>
+    <canvas id="wheel-canvas" role="img" aria-label="ルーレット盤"></canvas>
+    <div class="hub" aria-hidden="true"><svg><use href="#i-skull"/></svg></div>
+    <svg id="wheel-pointer" viewBox="0 0 60 84" aria-hidden="true"><path d="M30 78 8 32C2 18 12 5 30 5s28 13 22 27z" fill="#FFF" stroke="#17133B" stroke-width="7" stroke-linejoin="round"/><circle cx="30" cy="25" r="8" fill="#17133B"/></svg>
   </div>
-  <button id="spin-btn">回 す</button>
+  <div class="foot">
+    <p class="hint" id="wheel-hint">盤をはじいても回せる</p>
+    <button id="spin-btn" class="btn btn-yolk btn-xl">回す</button>
+  </div>
+</section>
+</main>
+
+<!-- ============ 時間切れ ============ -->
+<div id="shout" aria-hidden="true"><b><span><i data-c="発">発</i><i data-c="表">表</i></span><span><i data-c="せ">せ</i><i data-c="よ">よ</i><i data-c="！">！</i><i data-c="！">！</i></span></b></div>
+
+<!-- ============ 結果 ============ -->
+<div id="result-overlay" role="dialog" aria-modal="true" aria-labelledby="result-label" inert>
+  <div class="result-bg"><div class="rings"></div><div class="pour"><svg viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0 34C25 8 60 8 85 28 105 6 150 4 172 28 200 10 235 10 256 30 285 6 330 8 350 28 372 12 388 18 400 34 425 8 460 8 485 28 505 6 550 4 572 28 600 10 635 10 656 30 685 6 730 8 750 28 772 12 788 18 800 34V60H0z" fill="#FFF7E3"/></svg></div></div>
+  <div class="result-in">
+    <p id="result-label">敗者への裁き</p>
+    <div class="result-bird" id="result-bird" data-rooster="dizzy" aria-hidden="true"></div>
+    <p id="result-text"></p>
+    <div id="mugs" aria-hidden="true"></div>
+    <p id="result-cap"></p>
+    <button id="replay-btn" class="btn btn-white btn-xl">次のお題へ</button>
+  </div>
 </div>
 
-<!-- ============ 結果オーバーレイ ============ -->
-<div id="result-overlay">
-  <div id="result-label">― 敗者への裁き ―</div>
-  <div id="result-text"></div>
-  <button id="replay-btn">もう一度遊ぶ</button>
-</div>
+<!-- ============ 設定 ============ -->
+<dialog id="settings" aria-label="設定">
+  <div class="sheet" id="sheet-main">
+    <header><h2 tabindex="-1" autofocus>設定</h2><button class="ibtn dark" data-close aria-label="閉じる"><svg><use href="#i-close"/></svg></button></header>
+    <div class="row"><svg><use href="#i-note"/></svg><div><b>BGM</b><small>ゲーム中の音楽</small></div><button class="toggle" id="bgm-toggle" role="switch" aria-label="BGM"></button></div>
+    <div class="row"><svg><use href="#i-sound"/></svg><div><b>効果音</b><small>ボタン・銃声など</small></div><button class="toggle" id="se-toggle" role="switch" aria-label="効果音"></button></div>
+    <button class="row link" id="settings-ai-btn"><svg><use href="#i-robot"/></svg><div><b>AIジャッジ</b><small id="ai-row-status"></small></div><svg class="chev"><use href="#i-next"/></svg></button>
+    <button class="row link" id="settings-rules-btn"><svg><use href="#i-book"/></svg><div><b>ルール説明</b><small>遊び方をもう一度見る</small></div><svg class="chev"><use href="#i-next"/></svg></button>
+  </div>
+  <div class="sheet" id="sheet-ai" hidden>
+    <header><button class="ibtn dark" id="ai-settings-back-btn" aria-label="設定へ戻る"><svg><use href="#i-back"/></svg></button><h2>AIジャッジの設定</h2><button class="ibtn dark" data-close aria-label="閉じる"><svg><use href="#i-close"/></svg></button></header>
+    <p class="lead">2人対戦用の<wbr>審判です。<wbr>使うには<wbr>Geminiの<wbr>APIキー<wbr>（GoogleのAIを<wbr>呼び出すための<wbr>合言葉）が<wbr>必要です。</p>
+    <ol>
+      <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> を開く<br>（Googleの<span class="nb">ログインが必要</span>）</li>
+      <li>「APIキーを作成」を押してコピー</li>
+      <li>下に貼り付けて保存</li>
+    </ol>
+    <label class="keylabel" for="ai-key-input">APIキー</label>
+    <input id="ai-key-input" type="text" placeholder="ここに貼り付け" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p id="ai-key-status" role="status"></p>
+    <div class="keybtns"><button id="ai-key-delete" class="btn btn-white">削除</button><button id="ai-key-save" class="btn btn-yolk">保存</button></div>
+    <p class="keynote">キーは<wbr>この端末の中にだけ<wbr>保存されます。<wbr>外部に送るのは、<wbr>AIに<wbr>判定を<wbr>頼むときだけです。</p>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="iris" aria-hidden="true"></div>
+<p id="live" class="sr" aria-live="polite"></p>
 
 <audio id="gunshot" src="gunshot.mp3" preload="auto"></audio>
 <audio id="countdown" src="countdown.m4a" preload="auto"></audio>
-<audio id="roulette-bgm" src="roulette-bgm.mp3" preload="auto" loop></audio>
+<audio id="roulette-bgm" src="roulette-bgm.mp3" preload="none" loop></audio>
 <audio id="button-sfx" src="button.m4a" preload="auto"></audio>
 <audio id="booing" src="booing.mp3" preload="auto"></audio>
 <audio id="main-bgm" src="main-bgm.mp3" preload="auto" loop></audio>
 
-<script>
-"use strict";
-
-/* ==================== お題データ ==================== */
-
-// 語頭に使えるひらがな（ん・を・ぢ・づ は除外）
-const KANA_POOL = [
-  "あ","い","う","え","お",
-  "か","き","く","け","こ",
-  "さ","し","す","せ","そ",
-  "た","ち","つ","て","と",
-  "な","に","ぬ","ね","の",
-  "は","ひ","ふ","へ","ほ",
-  "ま","み","む","め","も",
-  "や","ゆ","よ",
-  "ら","り","る","れ","ろ",
-  "わ",
-  "が","ぎ","ぐ","げ","ご",
-  "ざ","じ","ず","ぜ","ぞ",
-  "だ","で","ど",
-  "ば","び","ぶ","べ","ぼ",
-  "ぱ","ぴ","ぷ","ぺ","ぽ"
-];
-
-// お題ワード（「◯から始まる、△△と言えば？」の△△部分）240個
-const ODAI_WORDS = [
-  "大きいもの","小さいもの","怖いもの","柔らかいもの","硬いもの",
-  "冷たいもの","熱いもの","速いもの","遅いもの","高いもの",
-  "安いもの","重いもの","軽いもの","丸いもの","長いもの",
-  "短いもの","美しいもの","汚いもの","臭いもの","いい匂いのもの",
-  "うるさいもの","静かなもの","強いもの","弱いもの","甘いもの",
-  "辛いもの","苦いもの","酸っぱいもの","美味しいもの","まずそうな食べ物",
-  "赤いもの","青いもの","白いもの","黒いもの","黄色いもの",
-  "透明なもの","光るもの","飛ぶもの","泳ぐもの","走るもの",
-  "回るもの","伸びるもの","縮むもの","濡れているもの","乾いているもの",
-  "ベタベタするもの","ツルツルしたもの","ザラザラしたもの","フワフワしたもの","チクチクするもの",
-  "動物","海の生き物","鳥","虫","魚",
-  "花","木","野菜","果物","お菓子",
-  "飲み物","お酒のおつまみ","ラーメンの具","おでんの具","鍋の具材",
-  "寿司ネタ","パンの種類","アイスの味","ジュースの味","カレーに入れたいもの",
-  "コンビニにあるもの","スーパーにあるもの","100円ショップにあるもの","ドラッグストアにあるもの","家にあるもの",
-  "キッチンにあるもの","冷蔵庫に入っているもの","お風呂場にあるもの","トイレにあるもの","玄関にあるもの",
-  "学校にあるもの","教室にあるもの","職員室にありそうなもの","オフィスにあるもの","病院にあるもの",
-  "公園にあるもの","海にあるもの","山にあるもの","空にあるもの","宇宙にあるもの",
-  "神社にあるもの","お祭りの屋台で売っているもの","遊園地にあるもの","温泉旅館にありそうなもの","キャンプに持っていくもの",
-  "旅行に持っていくもの","災害時に必要なもの","無人島に持っていきたいもの","サラリーマンがいつも持っているもの","女子高生のカバンに入っていそうなもの",
-  "おばあちゃんの家にありそうなもの","お金持ちの家にありそうなもの","男子の部屋にありそうなもの","ポケットに入るもの","財布に入っているもの",
-  "冷凍庫に入っているもの","引き出しの中にあるもの","押し入れに眠っていそうなもの","カバンに入れておきたいもの","机の上にあるもの",
-  "職業","モテそうな職業","給料が高そうな職業","朝早い職業","スポーツ",
-  "オリンピック競技","部活動","習い事","楽器","国の名前",
-  "都道府県","観光地","温泉地","駅にあるもの","有名人",
-  "芸人","歌手","アニメのキャラクター","ゲームに出てきそうなもの","昔話に出てくるもの",
-  "ことわざに出てきそうな言葉","四字熟語っぽい言葉","戦国武将っぽい名前","歴史上の人物","偉人",
-  "漫画のタイトルっぽい言葉","映画のタイトルっぽい言葉","ドラマにありがちなセリフ","学園ドラマにありがちなこと","ヒーローの必殺技っぽい言葉",
-  "魔法の呪文っぽい言葉","悪役が言いそうなセリフ","告白の言葉","別れの言葉","言われたら嬉しい言葉",
-  "言われたら傷つく言葉","母親がよく言うセリフ","父親がよく言うセリフ","先生に怒られる理由","遅刻の言い訳",
-  "デートで行きたい場所","初デートで行ってはいけない場所","プレゼントでもらって嬉しいもの","プレゼントでもらって困るもの","結婚式で見かけるもの",
-  "お葬式で見かけるもの","夏を感じるもの","冬を感じるもの","春を感じるもの","秋を感じるもの",
-  "正月にあるもの","クリスマスにあるもの","ハロウィンを連想させるもの","バレンタインを連想させるもの","子供の頃に流行ったもの",
-  "青春を感じるもの","大人になったと感じる瞬間","年を取ったと感じる瞬間","幸せを感じる瞬間","イラッとする瞬間",
-  "ヒヤッとする瞬間","テンションが上がる瞬間","眠くなる瞬間","お腹が空く瞬間","泣きそうになる瞬間",
-  "鳥肌が立つもの","ストレス解消法","暇つぶしの方法","モテるための方法","痩せる方法",
-  "お金を貯める方法","友達に自慢できること","ちょっとした贅沢","人生で一度はやってみたいこと","死ぬまでにやりたいこと",
-  "生まれ変わったらなりたいもの","宝くじが当たったら買いたいもの","透明人間になったらやりたいこと","魔法が使えたらやりたいこと","億万長者がやってそうなこと",
-  "忍者が持っていそうなもの","海賊が持っていそうなもの","探偵が持っていそうなもの","泥棒が持っていそうなもの","魔女が持っていそうなもの",
-  "サンタクロースが持っていそうなもの","浦島太郎が持っていそうなもの","桃太郎に出てきそうなもの","地獄にありそうなもの","天国にありそうなもの",
-  "夢に出てきたら怖いもの","枕元に置きたいもの","ベッドの上にあるもの","寝る前にやること","朝起きて最初にやること",
-  "お風呂でやること","トイレで考えること","電車の中でやること","信号待ちでやること","飲み会でありがちなこと",
-  "二日酔いの朝にありがちなこと","酔っ払いがやりがちなこと","カラオケで盛り上がる曲っぽいタイトル","居酒屋のメニュー","バーにありそうなもの",
-  "大人の夜の飲み物","ドキッとする異性の仕草","思わず二度見してしまうもの","デートの夜にありそうな展開","大人のお店にありそうなもの",
-  "お風呂で見られたら恥ずかしいもの","親には見られたくないもの","スマホの中に隠してあるもの","異性に言われたらドキッとする一言","キスしたくなる瞬間",
-  "色っぽいと感じる体のパーツ","ムラムラする瞬間","合コンでありがちなこと","浮気がバレる瞬間","イケメンしか許されないこと",
-  "美人がやると様になること","おじさんっぽいもの","おばさんっぽいもの","ギャルが言いそうな言葉","中二病っぽい言葉",
-  "横文字でかっこつけた言葉","社長が言いそうな言葉","占い師が言いそうな言葉","詐欺師が言いそうなセリフ","絶対に押してはいけないボタンっぽいもの",
-  "触ったら怒られるもの","学校に持ってきてはいけないもの","飛行機に持ち込めないもの","深夜に食べたくなるもの","元気が出る食べ物"
-];
-
-/* ==================== ルーレット定義 ====================
-   杯数 0〜3。0と3は全体的に割合低め。
-   全てのルーレットに0〜3が揃っている必要はない。 */
-const WHEELS = [
-  { name: "飲むの日和ってる奴おる？", values: [0, 1, 0, 1, 0, 1, 0, 1] },
-  { name: "やさしいせかい",           values: [1, 1, 1, 1, 1, 1, 1, 2] },
-  { name: "みんな大好き王道輪盤",     values: [1, 2, 1, 2, 1, 2, 1, 2] },
-  { name: "悪魔がほほえむ輪盤",       values: [1, 2, 1, 2, 1, 2, 1, 3] },
-  { name: "天国か地獄か",             values: [0, 3, 0, 3, 0, 3] },
-  { name: "平等にいこうや",           values: [2, 2, 2, 2, 2, 2] },
-  { name: "鬼の宴へようこそ",         values: [2, 3, 2, 2, 2, 3, 2, 2] },
-  { name: "ゼロか…毒か…",             values: [0, 2, 2, 2, 0, 2, 2, 2] },
-  { name: "酔いどれルーレット",       values: [1, 1, 2, 1, 3, 1, 2, 1] },
-  { name: "死神がほほえんだ",         values: [3, 1, 1, 2, 1, 1, 2, 1] }
-];
-
-// 杯数ごとのセグメント色（0=灰 / 1=暗赤 / 2=赤 / 3=血赤）
-const VALUE_COLORS = { 0: "#3a3f46", 1: "#6e1414", 2: "#a32424", 3: "#e3170d" };
-const VALUE_COLORS_ALT = { 0: "#2c3036", 1: "#591010", 2: "#8a1d1d", 3: "#c4130a" };
-
-/* ==================== ユーティリティ ==================== */
-
-const $ = (id) => document.getElementById(id);
-const randPick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
-/* ==================== お題生成 ==================== */
-
-let currentOdai = null;   // {kana, word} AIジャッジに引き継ぐ
-
-$("main-btn").addEventListener("click", () => {
-  currentOdai = { kana: randPick(KANA_POOL), word: randPick(ODAI_WORDS) };
-  $("odai-kana").textContent = currentOdai.kana;
-  $("odai-word").textContent = currentOdai.word;
-  $("odai-placeholder").style.display = "none";
-  const odaiText = $("odai-text");
-  odaiText.style.display = "none";
-  // アニメーションを再発火させるためリフロー
-  void odaiText.offsetWidth;
-  odaiText.style.display = "block";
-});
-
-/* ==================== タイマー ==================== */
-
-let timerSeconds = 30;   // 設定秒数
-let timerRemain = 30;    // 残り秒数
-let timerInterval = null;
-
-function renderTimer() {
-  const d = $("timer-display");
-  d.textContent = timerRemain;
-  d.classList.toggle("warning", timerInterval !== null && timerRemain <= 5 && timerRemain > 0);
-}
-
-function stopTimer(resetRemain) {
-  if (timerInterval) clearInterval(timerInterval);
-  timerInterval = null;
-  countdownSfx.pause();
-  countdownSfx.currentTime = 0;
-  if (resetRemain) timerRemain = timerSeconds;
-  $("timer-btn").textContent = "スタート";
-  $("timer-btn").classList.remove("running");
-  $("timer-display").style.display = "block";
-  $("timer-finished").style.display = "none";
-  renderTimer();
-}
-
-$("timer-btn").addEventListener("click", () => {
-  if (timerInterval) {            // 動作中 → リセット
-    stopTimer(true);
-    return;
-  }
-  timerRemain = timerSeconds;     // 停止中 → スタート
-  $("timer-btn").textContent = "リセット";
-  $("timer-btn").classList.add("running");
-  $("timer-finished").style.display = "none";
-  $("timer-display").style.display = "block";
-  renderTimer();
-  timerInterval = setInterval(() => {
-    timerRemain--;
-    renderTimer();
-    if (timerRemain === 5) {        // 残り5秒：数字が赤くなる瞬間にカウントダウン音
-      playCountdown();
-    }
-    if (timerRemain <= 0) {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      $("timer-display").style.display = "none";
-      $("timer-finished").style.display = "block";
-      $("timer-btn").textContent = "スタート";
-      $("timer-btn").classList.remove("running");
-    }
-  }, 1000);
-});
-
-$("timer-minus").addEventListener("click", () => {
-  if (timerInterval) return;
-  timerSeconds = Math.max(10, timerSeconds - 10);
-  timerRemain = timerSeconds;
-  renderTimer();
-});
-$("timer-plus").addEventListener("click", () => {
-  if (timerInterval) return;
-  timerSeconds = Math.min(180, timerSeconds + 10);
-  timerRemain = timerSeconds;
-  renderTimer();
-});
-
-/* ==================== 画面遷移 ==================== */
-
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  $(id).classList.add("active");
-  // メインBGMはルーレット画面以外で流す
-  if (id === "roulette-screen") stopMainBgm();
-  else startMainBgm();
-}
-
-$("to-title-btn").addEventListener("click", () => {
-  // ゲーム状態をリセットしてタイトルへ
-  $("odai-text").style.display = "none";
-  $("odai-placeholder").style.display = "block";
-  stopTimer(true);
-  showScreen("title-screen");
-});
-
-$("start-btn").addEventListener("click", () => {
-  showScreen("game-screen");
-});
-
-$("rules-btn").addEventListener("click", () => {
-  showScreen("rules-screen");
-});
-
-$("rules-back-btn").addEventListener("click", () => {
-  showScreen("title-screen");
-});
-
-$("roulette-banner").addEventListener("click", () => {
-  setupRoulette();
-  showScreen("roulette-screen");
-  startRouletteBgm();          // ルーレット画面のBGM開始
-});
-
-$("back-btn").addEventListener("click", () => {
-  if (spinning) return;
-  stopRouletteBgm();           // 離脱でBGM停止
-  showScreen("game-screen");
-});
-
-/* ==================== ルーレット ==================== */
-
-const canvas = $("wheel-canvas");
-const ctx = canvas.getContext("2d");
-const SIZE = canvas.width;       // 760
-const CENTER = SIZE / 2;
-const RADIUS = SIZE / 2 - 14;
-
-let currentWheel = null;
-let wheelAngle = 0;              // 現在の回転角（rad）
-let spinning = false;
-
-function setupRoulette() {
-  currentWheel = randPick(WHEELS);
-  wheelAngle = Math.random() * Math.PI * 2;
-  $("wheel-title").textContent = `『${currentWheel.name}』`;
-  $("spin-btn").disabled = false;
-  drawWheel();
-}
-
-function drawWheel() {
-  const values = currentWheel.values;
-  const n = values.length;
-  const arc = (Math.PI * 2) / n;
-
-  ctx.clearRect(0, 0, SIZE, SIZE);
-  ctx.save();
-  ctx.translate(CENTER, CENTER);
-  ctx.rotate(wheelAngle);
-
-  for (let i = 0; i < n; i++) {
-    const start = i * arc;
-    const colorMap = (i % 2 === 0) ? VALUE_COLORS : VALUE_COLORS_ALT;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, RADIUS, start, start + arc);
-    ctx.closePath();
-    ctx.fillStyle = colorMap[values[i]];
-    ctx.fill();
-    ctx.strokeStyle = "#0d0d0f";
-    ctx.lineWidth = 5;
-    ctx.stroke();
-
-    // ラベル「×N」
-    ctx.save();
-    ctx.rotate(start + arc / 2);
-    ctx.translate(RADIUS * 0.65, 0);
-    ctx.rotate(Math.PI / 2);
-    ctx.fillStyle = values[i] === 0 ? "#cfd6dd" : "#ffd86b";
-    ctx.font = "900 84px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.shadowColor = "rgba(0,0,0,0.8)";
-    ctx.shadowBlur = 8;
-    ctx.fillText("×" + values[i], 0, 0);
-    ctx.restore();
-  }
-
-  // 外周リング
-  ctx.beginPath();
-  ctx.arc(0, 0, RADIUS + 4, 0, Math.PI * 2);
-  ctx.strokeStyle = "#8a6a1c";
-  ctx.lineWidth = 8;
-  ctx.stroke();
-
-  // 中心の黒丸（髑髏はキャンバスではなくHTML側で重ねる。
-  // キャンバスに絵文字を描くとiOS Safariで位置がズレるため）
-  ctx.beginPath();
-  ctx.arc(0, 0, 56, 0, Math.PI * 2);
-  ctx.fillStyle = "#16161a";
-  ctx.fill();
-  ctx.strokeStyle = "#8a6a1c";
-  ctx.lineWidth = 5;
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-$("spin-btn").addEventListener("click", () => {
-  if (spinning) return;
-  spinning = true;
-  $("spin-btn").disabled = true;
-  $("back-btn").style.opacity = "0.3";
-
-  const startAngle = wheelAngle;
-  const extraTurns = 5 + Math.random() * 3;                // 5〜8回転
-  const targetAngle = startAngle + extraTurns * Math.PI * 2 + Math.random() * Math.PI * 2;
-  const duration = 4800 + Math.random() * 700;             // 約5秒
-  const startTime = performance.now();
-
-  function frame(now) {
-    const t = Math.min((now - startTime) / duration, 1);
-    const eased = 1 - Math.pow(1 - t, 3);                  // ease-out cubic
-    wheelAngle = startAngle + (targetAngle - startAngle) * eased;
-    drawWheel();
-    if (t < 1) {
-      requestAnimationFrame(frame);
-    } else {
-      finishSpin();
-    }
-  }
-  requestAnimationFrame(frame);
-});
-
-function finishSpin() {
-  spinning = false;
-  $("back-btn").style.opacity = "1";
-
-  // ポインタは真上（-90°）。どのセグメントか判定
-  const values = currentWheel.values;
-  const n = values.length;
-  const arc = (Math.PI * 2) / n;
-  const pointerAngle = -Math.PI / 2;
-  // セグメントiは wheelAngle + i*arc 〜 +arc の範囲にある
-  let rel = (pointerAngle - wheelAngle) % (Math.PI * 2);
-  if (rel < 0) rel += Math.PI * 2;
-  const index = Math.floor(rel / arc);
-  const result = values[index];
-
-  // 銃声 & 結果表示
-  playGunshot();
-  $("result-text").textContent = "☠️×" + result;
-  $("result-overlay").classList.add("show");
-  $("replay-btn").style.display = "none";
-  setTimeout(() => { $("replay-btn").style.display = "block"; }, 1500);
-}
-
-$("replay-btn").addEventListener("click", () => {
-  $("result-overlay").classList.remove("show");
-  stopRouletteBgm();           // ルーレット離脱でBGM停止
-  // メイン画面を初期状態に戻す
-  $("odai-text").style.display = "none";
-  $("odai-placeholder").style.display = "block";
-  stopTimer(true);
-  showScreen("game-screen");
-});
-
-/* ==================== AIジャッジ（2人対戦用） ==================== */
-
-const AI_KEY_STORAGE = "asasore_gemini_key";
-const AI_MODEL = "gemini-2.5-flash";
-
-function getAiKey() {
-  return localStorage.getItem(AI_KEY_STORAGE) || "";
-}
-
-function renderAiKeyStatus() {
-  const st = $("ai-key-status");
-  if (getAiKey()) {
-    st.textContent = "✅ 設定済み（この端末に保存されています）";
-    st.style.color = "#7fe3a0";
-  } else {
-    st.textContent = "⚠️ 未設定";
-    st.style.color = "#ffd9a0";
-  }
-}
-
-// --- 設定画面 ---
-$("settings-link").addEventListener("click", () => {
-  renderSoundToggles();
-  showScreen("settings-screen");
-});
-
-$("settings-back-btn").addEventListener("click", () => {
-  showScreen("title-screen");
-});
-
-$("settings-ai-btn").addEventListener("click", () => {
-  renderAiKeyStatus();
-  $("ai-key-input").value = "";
-  showScreen("ai-settings-screen");
-});
-
-$("ai-settings-back-btn").addEventListener("click", () => {
-  showScreen("settings-screen");
-});
-
-$("ai-key-save").addEventListener("click", () => {
-  const v = $("ai-key-input").value.trim();
-  if (!v) {
-    $("ai-key-status").textContent = "⚠️ キーを貼り付けてから保存を押してね";
-    $("ai-key-status").style.color = "#ffd9a0";
-    return;
-  }
-  localStorage.setItem(AI_KEY_STORAGE, v);
-  $("ai-key-input").value = "";
-  renderAiKeyStatus();
-});
-
-$("ai-key-delete").addEventListener("click", () => {
-  localStorage.removeItem(AI_KEY_STORAGE);
-  renderAiKeyStatus();
-});
-
-// --- ジャッジ画面 ---
-$("ai-banner").addEventListener("click", () => {
-  // 表示を初期化
-  $("ai-result").style.display = "none";
-  $("ai-error").style.display = "none";
-  $("ai-to-roulette-btn").style.display = "none";
-  $("ai-judge-btn").disabled = false;
-  $("ai-judge-btn").textContent = "ジャッジ！";
-  $("ai-answer-a").value = "";
-  $("ai-answer-b").value = "";
-  if (currentOdai) {
-    $("ai-odai-display").innerHTML =
-      `お題：「<span style="color:#ff5fa2">${currentOdai.kana}</span>」から始まる、${currentOdai.word}と言えば？`;
-  } else {
-    $("ai-odai-display").textContent = "⚠️ まだお題が出ていないよ。先にメイン画面でお題を出してね。";
-  }
-  showScreen("ai-screen");
-});
-
-$("ai-back-btn").addEventListener("click", () => {
-  showScreen("game-screen");
-});
-
-function showAiError(msg) {
-  const el = $("ai-error");
-  el.textContent = msg;
-  el.style.display = "block";
-}
-
-$("ai-judge-btn").addEventListener("click", async () => {
-  $("ai-error").style.display = "none";
-  $("ai-result").style.display = "none";
-  $("ai-to-roulette-btn").style.display = "none";
-
-  if (!currentOdai) {
-    showAiError("先にメイン画面でお題を出してからジャッジしてね。");
-    return;
-  }
-  const key = getAiKey();
-  if (!key) {
-    showAiError("APIキーが未設定です。タイトル画面の「⚙️ AIジャッジ設定」から設定してね。");
-    return;
-  }
-  const ansA = $("ai-answer-a").value.trim();
-  const ansB = $("ai-answer-b").value.trim();
-  if (!ansA || !ansB) {
-    showAiError("AとB、両方の回答を入力してね。");
-    return;
-  }
-
-  const btn = $("ai-judge-btn");
-  btn.disabled = true;
-  btn.textContent = "考え中…";
-
-  const odaiStr = `「${currentOdai.kana}」から始まる、${currentOdai.word}と言えば？`;
-  const prompt =
-`あなたは飲み会パーティーゲームの公平な審判です。世間一般の常識・感覚に基づいて、必ず白黒つけて判定してください。
-
-お題：${odaiStr}
-回答A：「${ansA}」
-回答B：「${ansB}」
-
-判定基準：
-- お題により「相応しくない」回答をした方が敗者
-- 指定のひらがなで始まっていない回答は、それだけで大幅に不利
-- お題の言葉との関連が薄い・無理がある方が不利
-- 引き分けは禁止。僅差でも必ずどちらかを敗者にする
-
-次のJSONだけを出力してください（他の文章は一切不要）：
-{"loser":"A"または"B","reason":"敗者と判定した理由（日本語で1〜2文、パーティーの司会っぽく少しノリよく）"}`;
-
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": key,
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-        }),
-      }
-    );
-
-    if (!res.ok) {
-      if (res.status === 400 || res.status === 401 || res.status === 403) {
-        showAiError("APIキーが正しくないみたい。設定画面でキーを確認・再保存してみて。");
-      } else if (res.status === 429) {
-        showAiError("今日の無料枠か、1分あたりの回数制限に当たったかも。少し待ってからもう一度どうぞ。");
-      } else {
-        showAiError(`AIとの通信に失敗（エラー${res.status}）。少し待ってからもう一度どうぞ。`);
-      }
-      return;
-    }
-
-    const data = await res.json();
-    const text = (data.candidates?.[0]?.content?.parts || [])
-      .map((p) => p.text || "")
-      .join("");
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      showAiError("AIの返答がうまく読めなかった。もう一度ジャッジしてみて。");
-      return;
-    }
-    const verdict = JSON.parse(jsonMatch[0]);
-    const loser = verdict.loser === "B" ? "B" : "A";
-    const loserAns = loser === "A" ? ansA : ansB;
-
-    $("ai-result").querySelector(".verdict").textContent = `敗者は ${loser}！「${loserAns}」`;
-    $("ai-result").querySelector(".reason").textContent = verdict.reason || "";
-    $("ai-result").style.display = "block";
-    $("ai-to-roulette-btn").style.display = "block";
-    playBooing();   // 敗者決定にブーイング
-  } catch (e) {
-    showAiError("通信エラー。電波のいい場所でもう一度試してみて。");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "ジャッジ！";
-  }
-});
-
-$("ai-to-roulette-btn").addEventListener("click", () => {
-  setupRoulette();
-  showScreen("roulette-screen");
-  startRouletteBgm();
-});
-
-/* ==================== サウンド設定（BGM・SEのオンオフ） ==================== */
-
-const SOUND_STORAGE = "asasore_sound_settings";
-const soundSettings = { bgm: true, se: true };
-try {
-  const saved = JSON.parse(localStorage.getItem(SOUND_STORAGE) || "{}");
-  if (typeof saved.bgm === "boolean") soundSettings.bgm = saved.bgm;
-  if (typeof saved.se === "boolean") soundSettings.se = saved.se;
-} catch (e) { /* 壊れた保存データは無視してデフォルトで動く */ }
-
-function saveSoundSettings() {
-  localStorage.setItem(SOUND_STORAGE, JSON.stringify(soundSettings));
-}
-
-function renderSoundToggles() {
-  $("bgm-toggle").classList.toggle("on", soundSettings.bgm);
-  $("se-toggle").classList.toggle("on", soundSettings.se);
-}
-
-$("bgm-toggle").addEventListener("click", () => {
-  soundSettings.bgm = !soundSettings.bgm;
-  saveSoundSettings();
-  renderSoundToggles();
-  if (soundSettings.bgm) {
-    if ($("roulette-screen").classList.contains("active")) startRouletteBgm();
-    else startMainBgm();
-  } else {
-    stopMainBgm();
-    stopRouletteBgm();
-  }
-});
-
-$("se-toggle").addEventListener("click", () => {
-  soundSettings.se = !soundSettings.se;
-  saveSoundSettings();
-  renderSoundToggles();
-});
-
-/* ==================== 効果音 ==================== */
-
-const gunshot = $("gunshot");
-const countdownSfx = $("countdown");
-const rouletteBgm = $("roulette-bgm");
-const buttonSfx = $("button-sfx");
-
-// 音声の事前解錠（unlockAudio）は廃止。
-// 端末によってはミュート再生が一瞬音漏れし、最初のボタン押下時に
-// 銃声・カウントダウンが混ざって鳴る原因になっていた。
-// 最初のボタン押下でボタン音が鳴る＝その時点でページの音声は解禁されるため、
-// 以降の銃声・カウントダウン・BGMはそのまま再生すれば問題なく鳴る。
-
-function playButtonSfx() {
-  if (!soundSettings.se) return;
-  buttonSfx.currentTime = 0;
-  buttonSfx.play().catch(() => {});
-}
-
-const booingSfx = $("booing");
-function playBooing() {
-  if (!soundSettings.se) return;
-  booingSfx.currentTime = 0;
-  booingSfx.play().catch(() => {});
-}
-
-/* --- メインBGM（ルーレット画面以外で小音量ループ） ---
-   iPhoneのSafariは <audio>.volume を無視するため、
-   Web Audio APIのゲインで音量を確実に絞る（効果音を邪魔しない音量）。 */
-const mainBgm = $("main-bgm");
-const MAIN_BGM_VOLUME = 0.12;
-let bgmCtx = null;
-
-function initBgmGain() {
-  if (bgmCtx) return;
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    bgmCtx = new AC();
-    const src = bgmCtx.createMediaElementSource(mainBgm);
-    const gain = bgmCtx.createGain();
-    gain.gain.value = MAIN_BGM_VOLUME;
-    src.connect(gain);
-    gain.connect(bgmCtx.destination);
-  } catch (e) {
-    bgmCtx = null;
-    mainBgm.volume = MAIN_BGM_VOLUME;   // フォールバック
-  }
-}
-
-function startMainBgm() {
-  if (!soundSettings.bgm) return;
-  initBgmGain();
-  if (bgmCtx && bgmCtx.state === "suspended") bgmCtx.resume().catch(() => {});
-  mainBgm.play().catch(() => {});   // 初回タップ前の自動再生失敗は無視（次のタップで開始）
-}
-
-function stopMainBgm() {
-  mainBgm.pause();
-}
-
-/* --- 全ボタン共通の「ぷに」音＆BGM起動 ---
-   個別ハンドラに書かず、ここで一括して拾う。 */
-document.addEventListener("click", (e) => {
-  if (e.target.closest("button, #roulette-banner, #ai-banner")) {
-    playButtonSfx();
-  }
-  // ルーレット画面以外ならBGMを流す（初回タップでの起動もここで担保）
-  if (!$("roulette-screen").classList.contains("active")) {
-    startMainBgm();
-  }
-}, true);
-
-function playGunshot() {
-  if (!soundSettings.se) return;
-  gunshot.currentTime = 0;
-  gunshot.play().catch(() => {});
-}
-
-function playCountdown() {
-  if (!soundSettings.se) return;
-  countdownSfx.currentTime = 0;
-  countdownSfx.play().catch(() => {});
-}
-
-function startRouletteBgm() {
-  if (!soundSettings.bgm) return;
-  rouletteBgm.currentTime = 0;
-  rouletteBgm.play().catch(() => {});
-}
-
-function stopRouletteBgm() {
-  rouletteBgm.pause();
-  rouletteBgm.currentTime = 0;
-}
-
-renderTimer();
-</script>
+<script src="js/data.js?v=2"></script>
+<script src="js/art.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>
